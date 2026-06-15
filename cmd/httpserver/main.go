@@ -46,7 +46,24 @@ func handler(w *response.Writer, req *request.Request) {
 		handler500(w, req)
 		return
 	}
+	if req.RequestLine.RequestTarget == "/video" {
+		handlerVideo(w, req)
+		return
+	}
 	handler200(w, req)
+}
+
+func handlerVideo(w *response.Writer, r *request.Request) {
+	w.WriteStatusLine(response.StatusCodeSuccess)
+	video, err := os.ReadFile("./assets/vim.mp4")
+	if err != nil {
+		fmt.Printf("%s", err.Error())
+		handler500(w, r)
+	}
+	h := response.GetDefaultHeaders(len(video))
+	h.Override("Content-Type", "video/mp4")
+	w.WriteHeaders(h)
+	w.WriteBody(video)
 }
 
 func handler400(w *response.Writer, _ *request.Request) {
