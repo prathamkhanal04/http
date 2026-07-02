@@ -2,9 +2,10 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"log"
 	"net"
+
+	"github.com/prathamkhanal17/http/internal/request"
 )
 
 const port = ":42069"
@@ -24,20 +25,17 @@ func main() {
 		}
 		fmt.Println("Accepted connection from", conn.RemoteAddr())
 
-		buf := make([]byte, 1024)
-		for {
-			n, err := conn.Read(buf)
-			if n > 0 {
-				fmt.Printf("Received %d bytes:\n%s\n", n, string(buf[:n]))
-			}
-			if err == io.EOF {
-				break
-			}
-			if err != nil {
-				fmt.Println("Error reading:", err)
-				break
-			}
+		req, err := request.RequestFromReader(conn)
+		if err != nil {
+			log.Fatalf("error parsing request: %s\n", err.Error())
 		}
-		conn.Close()
+		fmt.Println("Request line:")
+		fmt.Printf("- Method: %s\n", req.RequestLine.Method)
+		fmt.Printf("- Target: %s\n", req.RequestLine.RequestTarget)
+		fmt.Printf("- Version: %s\n", req.RequestLine.HttpVersion)
+		fmt.Println("Headers:")
+		for key, value := range req.Headers {
+			fmt.Printf("- %s: %s\n", key, value)
+		}
 	}
 }
