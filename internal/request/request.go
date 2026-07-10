@@ -147,9 +147,11 @@ func (r *Request) parseSingle(data []byte) (int, error) {
 	case requestStateInitialized:
 		requestLine, n, err := parseRequestLine(data)
 		if err != nil {
+			// something actually went wrong
 			return 0, err
 		}
 		if n == 0 {
+			// just need more data
 			return 0, nil
 		}
 		r.RequestLine = *requestLine
@@ -167,6 +169,7 @@ func (r *Request) parseSingle(data []byte) (int, error) {
 	case requestStateParsingBody:
 		contentLenStr, ok := r.Headers.Get("Content-Length")
 		if !ok {
+			// assume that if no content-length header is present, there is no body
 			r.state = requestStateDone
 			return len(data), nil
 		}
